@@ -1,5 +1,5 @@
-/* SENTINEL offline shell. Never caches /api, so private data stays out of Cache Storage. */
-const C = "sentinel-v1";
+/* SENTINEL offline shell. Caches app files only, never personal data. */
+const C = "sentinel-v2";
 self.addEventListener("install", (e) => e.waitUntil((async () => {
   const c = await caches.open(C);
   const res = await fetch("/", { cache: "no-store" });
@@ -17,7 +17,7 @@ self.addEventListener("activate", (e) => e.waitUntil((async () => {
 })()));
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
-  if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.startsWith("/api/")) return;
+  if (e.request.method !== "GET" || u.origin !== location.origin) return;
   if (e.request.mode === "navigate") {
     e.respondWith((async () => {
       const c = await caches.open(C);

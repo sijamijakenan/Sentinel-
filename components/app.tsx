@@ -1,8 +1,7 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
-import { init, sync, syncInfo, useData } from "@/lib/store";
+import { useEffect, useState } from "react";
+import { init, storageOk, useData } from "@/lib/store";
 import { Backdrop, Insignia } from "./ui";
-import { Gate } from "./gate";
 import { profileOf } from "./world";
 import { Onboarding } from "./onboarding";
 import { Command } from "./command";
@@ -24,30 +23,16 @@ function useRoute() {
   useEffect(() => { const f = () => { set(read()); scrollTo(0, 0); }; addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);
   return r.split("/");
 }
-type S = "boot" | "setup" | "login" | "in" | "down";
 export default function App() {
-  const [s, setS] = useState<S>("boot");
-  const check = useCallback(async () => {
-    await init();
-    const local = !!profileOf().name;
-    try {
-      const r = await fetch("/api/session", { cache: "no-store", signal: AbortSignal.timeout(8000) });
-      if (!r.ok) throw new Error("server");
-      const j = (await r.json()) as { needsSetup: boolean; signedIn: boolean };
-      if (j.signedIn) { if (!local) await sync(); else void sync(); setS("in"); } else setS(j.needsSetup ? "setup" : "login");
-    } catch { setS(local ? "in" : "down"); }
-  }, []);
-  useEffect(() => { void check(); if ("serviceWorker" in navigator && location.hostname !== "dev.local" && process.env.NODE_ENV === "production") navigator.serviceWorker.register("/sw.js").catch(() => {}); }, [check]);
-  if (s === "boot") return <><Backdrop /><div className="grid min-h-dvh place-items-center"><div className="flex flex-col items-center gap-4"><Insignia size={88} /><div className="head text-[34px] tracking-[.16em]">Sentinel</div></div></div></>;
-  if (s === "down") return <><Backdrop /><main className="mx-auto grid min-h-dvh max-w-md place-items-center px-5"><div className="panel"><h1 className="text-[30px]">Cannot reach the server</h1><p className="mt-2">You may be offline, or the database is not connected. If you just deployed, check DATABASE_URL and DATABASE_CA_CERT in your hosting settings.</p><button className="btn go mt-4 w-full" onClick={() => { setS("boot"); void check(); }}>Try again</button></div></main></>;
-  if (s !== "in") return <><Backdrop /><Gate mode={s} done={check} /></>;
+  const [booted, setBooted] = useState(false);
+  useEffect(() => { void init().then(() => setBooted(true)); if ("serviceWorker" in navigator && location.hostname !== "dev.local" && process.env.NODE_ENV === "production") navigator.serviceWorker.register("/sw.js").catch(() => {}); }, []);
+  if (!booted) return <><Backdrop /><div className="grid min-h-dvh place-items-center"><div className="flex flex-col items-center gap-4"><Insignia size={88} /><div className="head text-[34px] tracking-[.16em]">Sentinel</div></div></div></>;
   return <Shell />;
 }
-function SyncDot() {
+function SaveDot() {
   useData();
-  const i = syncInfo();
-  const [c, t] = i.status === "offline" ? ["#d7a84a", `Offline, ${i.pending} saved here`] : i.status === "error" ? ["#c4553f", `Sync failed, ${i.pending} waiting`] : i.status === "signedout" ? ["#c4553f", "Signed out"] : i.pending ? ["#d7a84a", "Saving"] : ["#718160", "Synced"];
-  return <button className="flex min-h-11 items-center gap-2 text-[13px] text-ash" onClick={() => (i.status === "signedout" ? location.reload() : void sync())} aria-live="polite"><span className="dot" style={{ background: c }} />{t}</button>;
+  const ok = storageOk();
+  return <span className="flex min-h-11 items-center gap-2 text-[13px] text-ash" role="status"><span className="dot" style={{ background: ok ? "#718160" : "#c4553f" }} />{ok ? "Saved on this device" : "Not saving"}</span>;
 }
 function Shell() {
   useData();
@@ -61,7 +46,7 @@ function Shell() {
       <Backdrop />
       <a href="#main" className="btn go sr-only !absolute left-2 top-2 z-50 focus:not-sr-only" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to content</a>
       <header className="top sticky top-0 z-20 border-b border-line bg-ink/95 pt-[env(safe-area-inset-top)] lg:pl-[208px]">
-        <div className="mx-auto flex h-13 max-w-6xl items-center justify-between px-4"><a href="#/command" className="flex min-h-11 items-center gap-2.5 lg:invisible"><Insignia size={28} /><span className="head text-[21px] tracking-[.14em]">Sentinel</span></a><SyncDot /></div>
+        <div className="mx-auto flex h-13 max-w-6xl items-center justify-between px-4"><a href="#/command" className="flex min-h-11 items-center gap-2.5 lg:invisible"><Insignia size={28} /><span className="head text-[21px] tracking-[.14em]">Sentinel</span></a><SaveDot /></div>
       </header>
       <nav aria-label="Primary" className="fixed inset-x-0 bottom-0 z-30 border-t border-edge bg-coal pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:right-auto lg:w-[208px] lg:border-r lg:border-t-0">
         <div className="hidden items-center gap-3 px-5 pb-7 pt-5 lg:flex"><Insignia size={36} /><span className="head text-[25px] tracking-[.12em]">Sentinel</span></div>

@@ -82,7 +82,7 @@ export function Pick({ label, options, ...p }: { label: string; options: [string
   const id = useId();
   return <div><label className="lab" htmlFor={id}>{label}</label><select id={id} className="field" {...p}>{options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></div>;
 }
-/** Text input that commits on blur, so typing never fights the sync layer. */
+/** Text input that commits on blur, so typing never fights the store. */
 export function Commit({ label, value, onSave, area, type = "text", placeholder, hint }: { label: string; value: string | number | undefined; onSave: (v: string) => void; area?: boolean; type?: string; placeholder?: string; hint?: string }) {
   const [v, setV] = useState<string | null>(null);
   const shown = v ?? String(value ?? "");

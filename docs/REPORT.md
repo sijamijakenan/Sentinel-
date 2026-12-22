@@ -1,5 +1,7 @@
 # SENTINEL build report
 
+> **Update, December 21, 2026 (version 1.1):** the login, server API and database were removed at the owner's request. All data now stays in the browser on one device. Sections below about sign-in, sync, PostgreSQL and Supabase describe version 1.0 only.
+
 December 21, 2026. Version 1.0.0.
 
 ## 1. Production readiness
