@@ -1,0 +1,1 @@
+{"app":"SENTINEL","version":1,"records":[{"collection":"profile","id":"me","updatedAt":1700000000000,"deleted":false,"data":{"name":"Test Fixture","dob":"1990-02-15","sex":"male","location":"Nowhere, GA","startWeight":210,"targetWeight":190,"education":"Fictional","background":"Fictional","equipment":["bike","routes"],"trainingTarget":"2027-03-01"}}]}
