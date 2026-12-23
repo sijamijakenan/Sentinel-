@@ -23,6 +23,8 @@ export const IQS: IQ[] = [
   { id: "fugitive", tag: "Judgment", ag: "usms", q: "You are assigned to courtroom security for months, not fugitive work. How do you handle it?", guide: "Judicial security is a core Marshals mission. Show you know that." },
   { id: "atfq", tag: "Motivation", ag: "atf", q: "What does ATF do that no other agency does?", guide: "Firearms and explosives regulation together with criminal enforcement, tracing and arson work. Learn it from atf.gov." },
   { id: "fbiq", tag: "Motivation", ag: "fbi", q: "Which FBI core competency is your weakest?", guide: "The FBI publishes six: collaboration, communication, initiative, organizing and planning, problem solving and judgment, professionalism and leadership. Pick one honestly." },
+  { id: "deltawhy", tag: "Motivation", ag: "delta", q: "Why give up a career and home life for special operations?", guide: "Be honest about the cost and who else pays it. Talk about the work, not the name of the unit." },
+  { id: "deltaalone", tag: "Judgment", ag: "delta", q: "Tell us about a time you kept going alone, with no feedback on how you were doing.", guide: "Pick one real example. Say how you judged your own progress and what you did when you doubted it." },
   { id: "close", tag: "Closing", q: "Do you have anything to add?", guide: "Yes. One sentence of fit, one of commitment, thank them. Stop talking." },
 ];
 export const RUBRIC = [

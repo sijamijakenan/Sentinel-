@@ -4,7 +4,7 @@ export interface AgencyInfo {
   id: AgencyId; n: string; short: string; name: string; role: string; summary: string;
   stages: { id: string; label: string; note?: string }[]; stageSource: string; stageNote?: string;
   checks: Check[]; docs: Check[]; exam: { verified: boolean; title: string; text: string; url: string };
-  subjects: string[]; resources: { label: string; url: string }[]; interview: string; alerts: string[];
+  subjects: string[]; resources: { label: string; url: string }[]; interview: string; alerts: string[]; verified?: string;
 }
 const V = "Verified on the agency site Dec 21, 2026.";
 export const AGENCIES: AgencyInfo[] = [
@@ -90,6 +90,31 @@ export const AGENCIES: AgencyInfo[] = [
     subjects: ["reason", "read", "write", "math", "judge", "ethics", "federal"], interview: "fbi",
     resources: [{ label: "Application and evaluation", url: "https://www.fbijobs.gov/special-agents/application-and-evaluation-process" }, { label: "Physical requirements", url: "https://www.fbijobs.gov/special-agents/physical-requirements" }, { label: "PFT self-evaluation form", url: "https://www.fbijobs.gov/file-repository/pft-self-evaluation-form.pdf/view" }, { label: "Testing overview guide", url: "https://www.fbijobs.gov/file-repository/guide_testingoverview.pdf/view" }, { label: "Eligibility", url: "https://www.fbijobs.gov/eligibility" }],
     alerts: ["The PFT order is now pull-ups, 300 m sprint, push-ups, 1.5-mile run. Older guides list a different test."],
+  },
+  {
+    id: "delta", n: "05", short: "Delta Force", name: "Delta Force", role: "1st Special Forces Operational Detachment-Delta, U.S. Army",
+    summary: "The Army’s special mission unit for counterterrorism and hostage rescue. Open to serving Soldiers only, so this track starts with the Army.",
+    stages: [
+      { id: "eligibility", label: "Eligibility review" }, { id: "recruiter", label: "Army recruiter: 18X conversation", note: "18X is the contract that lets a civilian enlist straight toward Special Forces. Rangers are another common route into Delta." },
+      { id: "asvab", label: "ASVAB and enlistment medical", note: "18X needs a TECH score of 110 or higher" }, { id: "enlist", label: "18X contract signed", note: "This is a full-time military commitment. Get every promise in writing." },
+      { id: "basic", label: "Basic and advanced individual training" }, { id: "airborne", label: "Airborne School" }, { id: "sfpc", label: "Special Forces Preparation Course", note: "6 weeks" },
+      { id: "sfas", label: "Special Forces Assessment and Selection", note: "24 days" }, { id: "sfqc", label: "Special Forces Qualification Course", note: "53 weeks. Ends with the Green Beret." },
+      { id: "service", label: "Time and record on a team", note: "Reported, not official: E-4 to E-8, age 22 or older, 2.5 years left to serve" }, { id: "prescreen", label: "Delta recruiting and pre-screening", note: "Reported, not official" },
+      { id: "selection", label: "Delta Assessment and Selection", note: "Reported, not official: about a month. Most candidates do not finish." }, { id: "otc", label: "Operator Training Course", note: "Reported, not official: about 6 months" },
+    ],
+    stageSource: "https://www.goarmy.com/careers-and-jobs/specialty-careers/special-ops/special-forces", stageNote: "Stages 2 to 9 follow the Army’s Special Forces page. Stages 10 to 13 come from public reporting, because Delta publishes no official process.",
+    checks: [
+      { id: "age", label: "Age 18 to 34 for an 18X contract", detail: "From the Army’s Special Forces page. Some guides list a lower limit, so have the recruiter confirm your cutoff date." },
+      { id: "recruiter", label: "Asked an Army recruiter specifically about 18X" }, { id: "family", label: "Talked the commitment through at home", detail: "Active duty means moves, long training absences and deployments." },
+      { id: "citizen", label: "U.S. citizen" }, { id: "asvab", label: "ASVAB TECH score of 110 or higher" }, { id: "airborne", label: "Willing and able to attend Airborne School" },
+      { id: "clearance", label: "Eligible for a Secret clearance" }, { id: "body", label: "Meets the Army waist-to-height standard" }, { id: "tradeoff", label: "Compared this against the law enforcement tracks", detail: "Enlisting would put those applications on hold, and several have their own age limits." },
+    ],
+    docs: [{ id: "birth", label: "Birth certificate or proof of citizenship" }, { id: "ssn", label: "Social Security card (keep the number out of this app)" }, { id: "transcript", label: "College transcripts and diploma" }, { id: "medical", label: "Medical records for the enlistment exam" }],
+    exam: { verified: true, title: "ASVAB", url: "https://www.goarmy.com/careers-and-jobs/specialty-careers/special-ops/special-forces", text: "The ASVAB is the written test for enlisting. The Army lists a TECH score of 110 or higher for 18X. The math, reading and reasoning modules here build the same general skills. They are not a copy of the test." },
+    subjects: ["math", "read", "reason", "judge", "ethics"], interview: "delta",
+    resources: [{ label: "Army Special Forces: requirements and steps", url: "https://www.goarmy.com/careers-and-jobs/specialty-careers/special-ops/special-forces" }, { label: "Army Fitness Test", url: "https://www.army.mil/aft/" }],
+    alerts: ["You cannot apply to Delta Force as a civilian. The first real step is a conversation with an Army recruiter about 18X.", "Anything marked “reported” comes from public reporting. Delta does not publish its requirements."],
+    verified: "Read on the Army’s sites Dec 23, 2026.",
   },
 ];
 export const VERIFIED_NOTE = V;

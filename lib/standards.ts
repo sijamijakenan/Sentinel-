@@ -17,7 +17,9 @@ export const EVENTS: Record<EventId, { name: string; unit: "time" | "reps" | "pa
   mile: { name: "1-mile run", unit: "time", better: "low" },
 };
 export type Sex = "male" | "female";
-export type AgencyId = "gadnr" | "usms" | "atf" | "fbi";
+export type AgencyId = "gadnr" | "usms" | "atf" | "fbi" | "delta";
+/** Tracks with no published entry test. The app must never show a pass mark for these. */
+export const NO_PUBLISHED_TEST: AgencyId[] = ["delta"];
 
 export interface Std { event: EventId; min: number; strict?: boolean; technique: string }
 export interface Protocol {
@@ -41,6 +43,7 @@ export function bracket(agency: "usms" | "atf", sex: Sex, age: number): string |
   return b ? `${b[0]}–${b[1]}` : null;
 }
 export function standards(agency: AgencyId, sex: Sex, age: number): Std[] | null {
+  if (NO_PUBLISHED_TEST.includes(agency)) return null;
   if (agency === "gadnr") return [
     { event: "agility", min: 127, strict: true, technique: "Nine tasks over 870 ft: run, low hurdle, stairs, low crawl, broad jump, 4-ft chain-link fence, window climb, 150-lb drag, change of direction. Clock starts on your movement." },
     { event: "run15", min: 960, strict: true, technique: "Track run. Finish in LESS than 16:00, so 16:00 flat does not pass." },
@@ -139,6 +142,19 @@ export const PROTOCOL: Record<AgencyId, Protocol> = {
     notes: ["You need at least 1 point in each event AND at least 10 points total.", "All ones scores only 4, so the event minimums alone do not pass.", "You have three opportunities to pass after the informational session (Meet and Greet)."],
     disqualifiers: ["Any event scored 0 or below.", "Walking during the 1.5-mile run (scores −2)."],
     competitive: "The points table is the published scale: 10 points passes, 40 is the maximum.",
+  },
+  delta: {
+    title: "Fitness for this track", url: "https://www.army.mil/aft/", order: [],
+    rest: "",
+    notes: [
+      "The Army’s test of record is the Army Fitness Test: 3-rep max deadlift, hand-release push-ups, sprint-drag-carry, plank and 2-mile run.",
+      "Combat specialties need 350 points in total and at least 60 in each event. That is the floor for serving Soldiers, not a selection standard.",
+      "Special Forces Assessment and Selection runs 24 days. The Army publishes no pass marks for it.",
+      "Reported, not official: Delta selection lasts about a month and is built on timed land navigation with a rucksack, ending in a march of about 40 miles over mountains.",
+      "Rucking is hard on feet, knees and back. Build it slowly, and get medical clearance first.",
+    ],
+    disqualifiers: ["Unpublished. Guides that list exact Delta pass marks cannot be checked, so none are shown here."],
+    competitive: "None is published.",
   },
 };
 /** The value that earns `points` in one FBI event. Three each gives 12, a small margin over 10. */

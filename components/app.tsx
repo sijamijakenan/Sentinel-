@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
-import { init, storageOk, useData } from "@/lib/store";
+import { get, init, storageOk, useData } from "@/lib/store";
 import { Backdrop, Insignia } from "./ui";
-import { profileOf } from "./world";
+import { profileOf, saveAgency } from "./world";
 import { Onboarding } from "./onboarding";
 import { Command } from "./command";
 import { Train } from "./train";
@@ -37,6 +37,8 @@ function SaveDot() {
 function Shell() {
   useData();
   const [a, ...rest] = useRoute(), p = profileOf();
+  // Tracks added after setup start at eligibility review, once, without touching anything the owner has entered.
+  useEffect(() => { if (p.onboarded && !get("agency", "delta")) saveAgency("delta", { status: "In the pipeline: eligibility review", stages: { eligibility: { state: "active" } } }); }, [p.onboarded]);
   if (!p.onboarded) return <><Backdrop /><Onboarding /></>;
   if (a === "live") return <Live arg={rest} />;
   const cur = HOME[a] ?? a;

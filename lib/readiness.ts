@@ -1,5 +1,5 @@
 import type { AgencyId, EventId } from "./standards";
-import { EVENTS, FBI_EVENTS, fbiScore, meets, standards } from "./standards";
+import { EVENTS, FBI_EVENTS, NO_PUBLISHED_TEST, fbiScore, meets, standards } from "./standards";
 import type { AgencyState, Answer, LessonState, Orders, Perf, Practice, Profile, Story, WorkoutLog } from "./types";
 import { addDays, ageOn, dow } from "./dates";
 import { best } from "./training";
@@ -26,6 +26,7 @@ export function eventScore(e: EventId, min: number, v: number, ok: boolean): num
 export function physical(w: World, id: AgencyId): Score & { tested: number; total: number; passing: number } {
   const { age } = agencyAge(w.profile, id, w.agencies[id]);
   const s = standards(id, w.profile.sex, age);
+  if (NO_PUBLISHED_TEST.includes(id)) return { value: null, label: "No published standard", how: "No entry fitness standard is published for this track, so no percentage is shown.", tested: 0, total: 0, passing: 0 };
   if (!s) return { value: null, label: "No published bracket for this age", how: "The agency publishes no minimum for the age on test day.", tested: 0, total: 0, passing: 0 };
   const got = s.map((x) => { const b = best(w.perf, x.event); return b ? { x, ok: meets(x, b.value), sc: eventScore(x.event, x.min, b.value, meets(x, b.value)) } : null; });
   const done = got.filter((g) => g !== null), passing = done.filter((g) => g.ok).length;

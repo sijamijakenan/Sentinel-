@@ -4,7 +4,7 @@ import { all } from "@/lib/store";
 import { Bars, Details, PageHead, Panel, Ring, Seg, Trend } from "./ui";
 import { useWorld } from "./world";
 import { addDays, clock, pretty, weekStart } from "@/lib/dates";
-import { EVENTS, show, type EventId } from "@/lib/standards";
+import { EVENTS, show, type EventId, type AgencyId } from "@/lib/standards";
 import { academic, consistency, gaps, interviewScore, physical, admin } from "@/lib/readiness";
 import { catStats, closest, mostImproved, nextAction } from "@/lib/coach";
 import { BASELINE } from "@/lib/training";
@@ -13,7 +13,7 @@ import { CATS } from "@/lib/content/questions";
 import type { Quiz } from "@/lib/types";
 
 export function Analytics() {
-  const w = useWorld(), [span, setSpan] = useState<"30" | "90" | "all">("all"), [ag, setAg] = useState<"gadnr" | "usms" | "atf" | "fbi">("gadnr"), from = span === "all" ? "0" : addDays(w.today, -Number(span));
+  const w = useWorld(), [span, setSpan] = useState<"30" | "90" | "all">("all"), [ag, setAg] = useState<AgencyId>("gadnr"), from = span === "all" ? "0" : addDays(w.today, -Number(span));
   const ph = physical(w, ag), S = [["Physical", ph], ["Academic", academic(w, ag)], ["Interview", interviewScore(w, ag)], ["Administrative", admin(w, ag)], ["Consistency", consistency(w)]] as const;
   const g = gaps(w)[0], imp = mostImproved(w), cl = closest(w), nxt = BASELINE.flatMap((b) => b.events).find((e) => !w.perf.some((p) => p.event === e)), a = AGENCIES.find((x) => x.id === ag)!, st = w.agencies[ag], open = a.checks.filter((c) => !st?.checks?.[c.id]);
   const oldest = !nxt && w.perf.length ? [...new Set(w.perf.map((p) => p.event))].map((e) => ({ e, d: w.perf.filter((p) => p.event === e).map((p) => p.date).sort().pop()! })).sort((x, y) => (x.d < y.d ? -1 : 1))[0] : null;

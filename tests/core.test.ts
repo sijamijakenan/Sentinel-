@@ -1,3 +1,4 @@
+import { PROTOCOL } from "@/lib/standards";
 import { describe, expect, it } from "vitest";
 import { addDays, ageOn, clock, dayOf, diffDays, isDate, parseTime, weekStart } from "@/lib/dates";
 import { fbiNext, fbiPoints, fbiScore, meets, standards, target, type Std } from "@/lib/standards";
@@ -36,7 +37,7 @@ describe("official scoring boundaries", () => {
   it.each([["pullups", 1, 1], ["pullups", 0, 0], ["sprint300", 64.9, 1], ["sprint300", 67.5, -2], ["pushupsMax", 14, 1], ["pushupsMax", 4, -2], ["run15", 839, 1], ["run15", 900, -2]] as const)("FBI women %s %f -> %i", (e, v, p) => expect(fbiPoints(e, "female", v)).toBe(p));
   it("FBI needs 10 points AND at least 1 in each event", () => { const mins = fbiScore("male", { pullups: 2, sprint300: 52.4, pushupsMax: 30, run15: 744 }); expect(mins.total).toBe(4); expect(mins.pass).toBe(false); const zero = fbiScore("male", { pullups: 1, sprint300: 40, pushupsMax: 71, run15: 539 }); expect(zero.total).toBe(30); expect(zero.pass).toBe(false); expect(zero.failedEvents).toEqual(["pullups"]); expect(fbiScore("male", { pullups: 6, sprint300: 48, pushupsMax: 40, run15: 734 })).toMatchObject({ total: 11, pass: true }); expect(fbiScore("male", { pullups: 20 }).pass).toBe(false); });
   it("names the next FBI point", () => { expect(fbiNext("run15", "male", 760)).toEqual({ points: 1, need: 744 }); expect(fbiNext("pullups", "male", 25)).toBeNull(); });
-  it("a personal target is stricter than the official minimum", () => { for (const a of AGENCIES) for (const s of standards(a.id, "male", 32)!) if (s.event !== "swim25") expect(meets(s, target(s, 5))).toBe(true); });
+  it("a personal target is stricter than the official minimum", () => { for (const a of AGENCIES) for (const s of standards(a.id, "male", 32) ?? []) if (s.event !== "swim25") expect(meets(s, target(s, 5))).toBe(true); });
 });
 describe("training engine", () => {
   const inp = (x = {}) => ({ profile: FIX, perf: [] as Perf[], logs: [], today: "2027-01-05", ...x });
@@ -60,7 +61,8 @@ describe("training engine", () => {
   it("baseline never pairs two maximal runs", () => { for (const b of BASELINE) expect(b.events.filter((e) => ["run15", "sprint300", "mile"].includes(e)).length).toBeLessThanOrEqual(1); });
 });
 describe("readiness", () => {
-  it("shows no number without real data", () => { const w = world(); for (const a of AGENCIES) { expect(physical(w, a.id)).toMatchObject({ value: null, label: "Baseline required" }); expect(academic(w, a.id).value).toBeNull(); expect(interviewScore(w, a.id).value).toBeNull(); } });
+  it("never invents a Delta Force pass mark", () => { expect(standards("delta", "male", 32)).toBeNull(); expect(PROTOCOL.delta.order).toEqual([]); });
+  it("shows no number without real data", () => { const w = world(); for (const a of AGENCIES) { expect(physical(w, a.id)).toMatchObject({ value: null, label: a.id === "delta" ? "No published standard" : "Baseline required" }); expect(academic(w, a.id).value).toBeNull(); expect(interviewScore(w, a.id).value).toBeNull(); } });
   it("needs every official event before scoring", () => { const perf: Perf[] = [{ event: "run15", value: 900, date: "2027-01-01", kind: "test" }]; expect(physical(world({ perf }), "gadnr").value).toBeNull(); expect(physical(world({ perf }), "gadnr").label).toBe("1 of 3 events tested"); });
   it("scores 100 at the minimum and never 100 below it", () => { const f = (run: number): Perf[] => [{ event: "run15", value: run, date: "2027-01-01", kind: "test" }, { event: "pushups1", value: 27, date: "2027-01-01", kind: "test" }, { event: "situps1", value: 36, date: "2027-01-01", kind: "test" }]; expect(physical(world({ perf: f(771) }), "usms").value).toBe(100); expect(physical(world({ perf: f(772) }), "usms").value).toBeLessThanOrEqual(100); expect(physical(world({ perf: f(850) }), "usms").value).toBeLessThan(100); });
   it("weight never affects readiness", () => { const p = { ...FIX, startWeight: 300 }; expect(physical(world({ profile: p }), "gadnr")).toEqual(physical(world(), "gadnr")); });

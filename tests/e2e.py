@@ -19,7 +19,7 @@ def boot():
         except Exception: time.sleep(.5)
     raise SystemExit('server did not start')
 open('/tmp/sentinel-e2e.log','w').close(); srv=boot()
-ROUTES=['command','train','train/tests','train/plan','train/history','study','study/g-boatlaw','study/species','study/weak','study/review','study/exams','study/notes','study/schedule','study/cards/g-trout','agencies','agencies/compare','agencies/calendar']+[f'agencies/{a}/{t}' for a in ['gadnr','usms','atf','fbi'] for t in ['overview','fitness','tracker','study','interview']]+['more','coach','orders','recovery','analytics','interview','interview/stories','interview/stories/new:','interview/q/about','interview/panel/gadnr','interview/history','settings']
+ROUTES=['command','train','train/tests','train/plan','train/history','study','study/g-boatlaw','study/species','study/weak','study/review','study/exams','study/notes','study/schedule','study/cards/g-trout','agencies','agencies/compare','agencies/calendar']+[f'agencies/{a}/{t}' for a in ['gadnr','usms','atf','fbi','delta'] for t in ['overview','fitness','tracker','study','interview']]+['more','coach','orders','recovery','analytics','interview','interview/stories','interview/stories/new:','interview/q/about','interview/panel/gadnr','interview/history','settings']
 try:
   with sync_playwright() as p:
     br=p.chromium.launch()
@@ -34,7 +34,10 @@ try:
     g.goto(B); g.wait_for_selector('text=Who is training'); ok('opens straight into the app, no login',g.locator('input[type=password]').count()==0)
     bad='/tmp/sentinel-bad.json'; open(bad,'w').write('{"app":"SENTINEL","version":1,"records":[{"collection":"ssn","id":"1","data":{}}]}'); g.set_input_files('input[type=file]',bad); g.wait_for_selector('text=not a valid SENTINEL'); ok('a bad profile file is refused',True)
     q=br.new_context(viewport={'width':390,'height':844}).new_page(); q.goto(B); q.set_input_files('input[type=file]',os.environ.get('PROFILE',ROOT+'/tests/fixture-profile.json')); q.wait_for_selector('text=Agency readiness'); q.wait_for_timeout(300); q.reload(); q.wait_for_selector('text=Agency readiness'); ok('profile file opens the dashboard and survives a reload',True)
-    if OUT: q.screenshot(path=OUT+'/profile.png')
+    t=q.inner_text('main'); ok('Delta Force track is in the pipeline, existing statuses kept','In the pipeline' in t and 'Delta Force' in t.title() and (not os.environ.get('PROFILE') or 'documents received' in t.lower()))
+    q.goto(B+'/#/agencies/delta/tracker'); q.fill('label:has-text("Status shown")+input','My own status'); q.click('main h1'); q.wait_for_timeout(200); q.reload(); q.wait_for_selector('main h1'); q.wait_for_timeout(300); ok('a status the owner typed is never overwritten',q.input_value('label:has-text("Status shown")+input')=='My own status')
+    if OUT:
+        for r in ['overview','fitness','tracker']: q.goto(B+'/#/agencies/delta/'+r); q.wait_for_timeout(700); q.screenshot(path=OUT+f'/delta-{r}.png',full_page=True)
     g.fill('label:has-text("Full name")+input','Test Fixture'); g.fill('label:has-text("Date of birth")+input','1990-02-15')
     for _ in range(4): g.click('text=Continue')
     g.click('text=Start the program'); g.wait_for_selector('text=Agency readiness')
@@ -68,7 +71,7 @@ try:
     g.goto(B+'/#/agencies/gadnr/fitness'); L=g.locator('section:has-text("Scoring calculator") input'); L.nth(0).fill('2:06.9'); L.nth(1).fill('16:00'); g.locator('section:has-text("Scoring calculator") select').select_option('1'); t1=g.inner_text('main').lower(); L.nth(1).fill('15:59'); t2=g.inner_text('main').lower(); ok('DNR 16:00 fails and 15:59 passes','does not meet the published' in t1 and 'does not meet the published' not in t2)
     # ---- live workout
     g.goto(B+'/#/live/interval'); g.wait_for_selector('text=Warm-up done'); g.click('text=Warm-up done'); g.click('button:text-is("Start")'); g.wait_for_timeout(1500)
-    a=g.inner_text('[role=timer]'); g.click('button:text-is("Pause")'); x=g.inner_text('[role=timer]'); g.wait_for_timeout(1300); ok('pause freezes the timer',g.inner_text('[role=timer]')==x,x); g.click('button:text-is("Resume")')
+    a=g.inner_text('[role=timer]'); g.click('button:text-is("Pause")'); x=g.inner_text('[role=timer]'); g.wait_for_timeout(1300); ok('pause freezes the timer',g.inner_text('[role=timer]')==x,x); g.click('button:text-is("Resume")'); g.wait_for_timeout(250)
     g.reload(); g.wait_for_selector('[role=timer]'); ok('interrupted workout resumes after a reload','Work interval' in g.inner_text('main').title() or 'WORK INTERVAL' in g.inner_text('main'))
     g.evaluate("""()=>{const o=Date.now;window.__skew=0;Date.now=()=>o()+window.__skew}"""); g.evaluate("window.__skew=65000"); g.wait_for_timeout(500); ok('timer catches up after a long sleep and starts rest','REST' in g.inner_text('main').upper()); r0=g.inner_text('[role=timer]'); ok('rest countdown runs from 60 s',re.match(r'(1:00|0:5\d)',r0),r0)
     g.click('button:text-is("Pause")'); y=g.inner_text('[role=timer]'); g.wait_for_timeout(1300); ok('pause freezes the rest countdown',g.inner_text('[role=timer]')==y); g.click('button:text-is("Resume")'); g.click('text=Skip rest'); g.click('footer button:text-is("Finish")'); g.click('button:text-is("7")'); g.click('text=Save session'); g.wait_for_timeout(300); g.goto(B+'/#/train/history'); ok('finished workout is in history','Intervals' in g.inner_text('main'))

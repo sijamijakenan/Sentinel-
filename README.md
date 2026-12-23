@@ -1,6 +1,6 @@
 # SENTINEL
 
-Personal preparation app for four law enforcement tracks. Next.js 16, TypeScript, Tailwind. No login, no server storage: everything you enter stays in your browser. Works offline as an installed web app. No trackers, no AI service, no paid dependency.
+Personal preparation app for four law enforcement tracks and an Army special operations track. Next.js 16, TypeScript, Tailwind. No login, no server storage: everything you enter stays in your browser. Works offline as an installed web app. No trackers, no AI service, no paid dependency.
 
 Independent personal tool. Not affiliated with any agency.
 
